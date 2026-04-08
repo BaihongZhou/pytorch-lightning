@@ -165,17 +165,6 @@ def _is_ampere_or_later(device: Optional[torch.device] = None) -> bool:
 def _check_cuda_matmul_precision(device: torch.device) -> None:
     if not torch.cuda.is_available() or not _is_ampere_or_later(device):
         return
-    # check that the user hasn't changed the precision already, this works for both `allow_tf32 = True` and
-    # `set_float32_matmul_precision`
-    if torch.get_float32_matmul_precision() == "highest":  # default
-        rank_zero_info(
-            f"You are using a CUDA device ({torch.cuda.get_device_name(device)!r}) that has Tensor Cores. To properly"
-            " utilize them, you should set `torch.set_float32_matmul_precision('medium' | 'high')` which will trade-off"
-            " precision for performance. For more details, read https://pytorch.org/docs/stable/generated/"
-            "torch.set_float32_matmul_precision.html#torch.set_float32_matmul_precision"
-        )
-    # note: no need change `torch.backends.cudnn.allow_tf32` as it's enabled by default:
-    # https://pytorch.org/docs/stable/notes/cuda.html#tensorfloat-32-tf32-on-ampere-devices
 
 
 def _clear_cuda_memory() -> None:
